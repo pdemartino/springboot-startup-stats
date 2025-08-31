@@ -1,6 +1,5 @@
 package com.pdemartino.springstartup.springboot
 
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.net.URI
@@ -11,7 +10,7 @@ import java.time.Duration
 
 class SpringBootStartupProvider {
 
-    private val TIMEOUT_SECS = 20L
+    private val timeout = 20L
 
     fun getFromFile(filepath: String): StartupActuatorInformation =
         Json.decodeFromString(
@@ -23,7 +22,7 @@ class SpringBootStartupProvider {
             .GET()
             .uri(URI.create(url))
             .header("Content-Type", "application/json")
-            .timeout(Duration.ofSeconds(TIMEOUT_SECS))
+            .timeout(Duration.ofSeconds(timeout))
             .build()
         val response = client.send(request, HttpResponse.BodyHandlers.ofString())
 

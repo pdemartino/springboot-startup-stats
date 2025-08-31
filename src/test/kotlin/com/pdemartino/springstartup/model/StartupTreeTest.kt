@@ -30,9 +30,8 @@ class StartupTreeTest {
         val root = StartupNode(
             id = 1,
             name = "root",
-            treeDuration = 0f,
-            startTime = "0",
-            endTime = "0")
+            treeDuration = 0f
+        )
         // when
         val tree = StartupTree.Builder()
             .addNode(root, null)
@@ -101,13 +100,13 @@ class StartupTreeTest {
         assertEquals(1, actualRoot.children.size, "Root should have exactly 1 child")
 
         // Test middle node
-        var actualMiddle = actualRoot.children[0]
+        val actualMiddle = actualRoot.children[0]
         assertEquals(middle.id, actualMiddle.id,  "Tree root should have a child with id ${middle.id}")
         assertEquals(1, actualMiddle.children.size, "Middle should have exactly 1 child")
         assertFalse(actualMiddle.isLeaf(), "Middle node should not be a leaf")
 
 
-        var actualLeaf = actualMiddle.children[0]
+        val actualLeaf = actualMiddle.children[0]
         assertEquals(leaf.id, actualLeaf.id,  "Leaf node should have a child with id ${leaf.id}")
         assertTrue(actualLeaf.isLeaf(), "Leaf node should not be a leaf")
         assertEquals(0, leaf.children.size, "Leaf should not have children")

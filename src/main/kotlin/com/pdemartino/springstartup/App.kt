@@ -1,12 +1,11 @@
 package com.pdemartino.springstartup
 
+import com.github.ajalt.clikt.core.main
 import com.pdemartino.springstartup.model.StartupNode
 import com.pdemartino.springstartup.model.StartupTree
 import com.pdemartino.springstartup.output.printTree
 import com.pdemartino.springstartup.springboot.SpringBootStartupProvider
 import com.pdemartino.springstartup.springboot.toStartupTree
-import com.pdemartino.springstartup.Arguments.Companion.MODE
-import java.net.http.HttpConnectTimeoutException
 
 import kotlin.system.exitProcess
 
@@ -16,17 +15,7 @@ val FILENAME_REGEX = """\.{0,2}/.+\.json""".toRegex()
 val HTTP_ENDPOINT_REGEX = """https?://.*""".toRegex()
 
 fun main(args: Array<String>) {
-    val arguments = Arguments.getFromCommandLineArguments(args)
-    println(arguments)
-    try {
-        when (arguments.mode) {
-            MODE.stats -> statsMode(getTree(arguments.source)!!, arguments.offendingThreshold)
-            MODE.tree -> treeMode(getTree(arguments.source)!!, arguments.offendingThreshold, arguments.treeRoot)
-        }
-    } catch (e: HttpConnectTimeoutException) {
-        System.err.println("Timeout while connecting to specified endpoint")
-    }
-
+    StartupStatsCommand().main(args)
 }
 
 fun getTree(source: String) =
@@ -42,7 +31,7 @@ fun getTree(source: String) =
 fun isOffender(node: StartupNode, threshold: Double) = node.stepDuration >= threshold
 
 fun statsMode(tree: StartupTree, threshold: Double) {
-    var stringBuffer = mutableListOf<String>()
+    val stringBuffer = mutableListOf<String>()
 
     stringBuffer.add("Number of nodes: ${tree.nodes.count()}")
     stringBuffer.add("Number of roots: ${tree.roots.count()}")

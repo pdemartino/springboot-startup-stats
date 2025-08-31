@@ -30,16 +30,19 @@ ls build/install/springboot-startup-stats/bin
 ```
 springboot-startup-stats -h
 
-Usage: springboot-startup-stats options_list
-Arguments: 
-    source -> Startup Actuator source, it can be a JSON file or an URL { String }
-Options: 
-    --stats [true] -> Print Statistics 
-    --offendingThreshold [1.7976931348623157E308] -> Threshold in seconds after which a startup step is considered too slow { Double }
-    --printTree [false] -> Print full tree (or subtree if root is specified) 
-    --root -> When printing tree, limit to the subtree identified by this root { String }
-    --help, -h -> Usage info 
+Usage: springboot-startup-stats [<options>] <source>
 
+Options:
+  -m, --mode=(stats|tree)  Type of analysis you want to get as output
+  -o, --offendingThreshold=<float>
+                           Threshold in seconds after which a startup step is
+                           considered too slow
+  -t, --treeRoot=<text>    Consider subtree identified by this root (working
+                           only in 'tree' mode)
+  -h, --help               Show this message and exit
+
+Arguments:
+  <source>  Startup Actuator source, it can be a JSON file or an URL
 ```
 
 ## Get statistics and identify offenders (slow steps)
