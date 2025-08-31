@@ -18,10 +18,11 @@ brew install springboot-startup-stats
 
 You can rely on Gradle:
 ```
-INSTALL_DIR=$HOME/springboot-startup-stats
-./gradlew clean -PinstallPrefix=$INSTALL_DIR installDist
-
-ls $INSTALL_DIR
+./gradlew clean installDist
+```
+Then you can find the executables under:
+```
+ls build/install/springboot-startup-stats/bin
 ```
 
 # How to run
