@@ -19,11 +19,9 @@ fun StartupNode.printTree(nodeToString: (node: StartupNode) -> String) {
         }
     }
 
-    var buffer = StringBuilder()
+    val buffer = StringBuilder()
     printTreeInternal(this, buffer, "", "")
     println(buffer.toString())
-
-
 }
 
 

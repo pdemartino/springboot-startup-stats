@@ -1,74 +1,62 @@
 package com.pdemartino.springstartup
 
-import com.pdemartino.springstartup.model.StartupNode
-import com.pdemartino.springstartup.model.StartupTree
-import com.pdemartino.springstartup.output.printTree
-import com.pdemartino.springstartup.springboot.SpringBootStartupProvider
-import com.pdemartino.springstartup.springboot.toStartupTree
-import com.pdemartino.springstartup.Arguments.Companion.MODE
+import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.main
+import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.options.default
+import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.choice
+import com.github.ajalt.clikt.parameters.types.double
 import java.net.http.HttpConnectTimeoutException
 
-import kotlin.system.exitProcess
-
-const val COLOR_RED = "\u001b[31m"
-const val COLOR_RESET = "\u001b[0m"
-val FILENAME_REGEX = """\.{0,2}/.+\.json""".toRegex()
-val HTTP_ENDPOINT_REGEX = """https?://.*""".toRegex()
+enum class MODE() {
+    STATS,
+    TREE
+}
 
 fun main(args: Array<String>) {
-    val arguments = Arguments.getFromCommandLineArguments(args)
-    println(arguments)
-    try {
-        when (arguments.mode) {
-            MODE.stats -> statsMode(getTree(arguments.source)!!, arguments.offendingThreshold)
-            MODE.tree -> treeMode(getTree(arguments.source)!!, arguments.offendingThreshold, arguments.treeRoot)
-        }
-    } catch (e: HttpConnectTimeoutException) {
-        System.err.println("Timeout while connecting to specified endpoint")
-    }
-
+    StartupStatsCommand().main(args)
 }
 
-fun getTree(source: String) =
-    when {
-        source.matches(FILENAME_REGEX) -> SpringBootStartupProvider().getFromFile(source)
-        source.matches(HTTP_ENDPOINT_REGEX) -> SpringBootStartupProvider().getFromUrl(source)
-        else -> {
-            System.err.println("source must be a file or a URL")
-            exitProcess(1)
-        }
-    }?.toStartupTree()
-
-fun isOffender(node: StartupNode, threshold: Double) = node.stepDuration >= threshold
-
-fun statsMode(tree: StartupTree, threshold: Double) {
-    var stringBuffer = mutableListOf<String>()
-
-    stringBuffer.add("Number of nodes: ${tree.nodes.count()}")
-    stringBuffer.add("Number of roots: ${tree.roots.count()}")
-    stringBuffer.add("Number of leaves: ${tree.nodes.count { it.isLeaf() }}")
-    stringBuffer.add("Global duration: ${tree.roots.sumOf { it.treeDuration.toDouble() }}")
-
-    val offendingNodes = tree.nodes
-        .filter { isOffender(it, threshold) }
-        .sortedByDescending { it.stepDuration }
-    stringBuffer.add("Offending nodes: ${offendingNodes.count()}")
-    offendingNodes.forEach {
-        stringBuffer.add(it.toString())
+class StartupStatsCommand: CliktCommand(name = "springboot-startup-stats") {
+    companion object {
+        const val DEFAULT_OFFENDING_THRESHOLD = Double.MAX_VALUE
     }
-    println(stringBuffer.joinToString("\n"))
-}
 
-fun treeMode(tree: StartupTree, threshold: Double, root: String?) {
-    println()
-    val roots = if (root != null) tree.getNodeByName(root.trim()) else tree.roots
-    roots.forEach {
-        it.printTree { node ->
-            if (isOffender(node, threshold))
-                "$COLOR_RED$node$COLOR_RESET"
-            else
-                node.toString()
+    val source: String by argument(
+        help = "Startup Actuator source, it can be a JSON file or an URL"
+    )
+
+    val mode: MODE by option(
+        names = arrayOf( "-m", "--mode"),
+        help = "Type of analysis you want to get as output"
+    ).choice("stats" to MODE.STATS, "tree" to MODE.TREE).default(MODE.STATS)
+
+    val offendingThreshold: Double by option(
+        names = arrayOf( "-o", "--offendingThreshold"),
+        help = "Threshold in seconds after which a startup step is considered too slow"
+    ).double().default(DEFAULT_OFFENDING_THRESHOLD)
+
+    val treeRoot: String? by option(
+        names = arrayOf("-t", "--treeRoot"),
+        help = "Consider subtree identified by this root (working only in 'tree' mode)"
+    )
+
+    override fun run() {
+        try {
+            when (mode) {
+                MODE.STATS -> statsMode(getTree(source)!!, offendingThreshold)
+                MODE.TREE -> treeMode(getTree(source)!!, offendingThreshold, treeRoot)
+            }
+        } catch (_: HttpConnectTimeoutException) {
+            System.err.println("Timeout while connecting to specified endpoint")
         }
     }
-}
 
+    override fun toString(): String = listOf(
+        "Source: $source",
+        "Mode: $mode",
+        "Offending Threshold: $offendingThreshold",
+        "Tree Root: ${treeRoot.orEmpty()}"
+    ).joinToString("\n")
+}

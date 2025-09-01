@@ -7,9 +7,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-const val DURATION_DIFF_TOLERANCE = 1e-4
 
 class StartupNodeTest {
+    private val durationDiffTolerance = 1e-4
 
     @Test
     fun testTreeDurationEqualToStepDurationOnLeaves() {
@@ -27,9 +27,8 @@ class StartupNodeTest {
         val root = randomStartupNode(durationInSecs = leaves.map { it.treeDuration }.sum() + expectedStepDuration)
         leaves.forEach { root.addChild(it) }
 
-
         // when then
-        assertTrue (abs(expectedStepDuration - root.stepDuration) < DURATION_DIFF_TOLERANCE, "Step duration is wrong")
+        assertTrue (abs(expectedStepDuration - root.stepDuration) < durationDiffTolerance, "Step duration is wrong")
     }
 
 }

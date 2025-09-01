@@ -9,7 +9,7 @@ data class StartupStepTag(val key: String, val value: String)
 data class StartupStep(
     val id: Int,
     val name: String,
-    val parentId: Int?,
+    val parentId: Int? = null,
     val tags: List<StartupStepTag>
 )
 

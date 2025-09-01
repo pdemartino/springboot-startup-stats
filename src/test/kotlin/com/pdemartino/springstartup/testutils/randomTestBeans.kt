@@ -7,14 +7,10 @@ import kotlin.random.Random
 fun randomStartupNode(
     id: Int = Random.nextInt(0, 10000),
     name: String = Random.nextInt(1000).toString(),
-    durationInSecs: Float = abs(Random.nextFloat()),
-    startTime:String = "0",
-    endTime:String = "0"
+    durationInSecs: Float = abs(Random.nextFloat())
 ) = StartupNode(
     id,
     name,
     durationInSecs,
-    startTime,
-    endTime,
 )
 
